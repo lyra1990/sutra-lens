@@ -1,4 +1,4 @@
-# Sutra Lens · demo-2
+# Sutra Lens · 自编检索练习
 
 自编演示 · MIT
 

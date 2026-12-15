@@ -12,7 +12,9 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 from .build import build, catalog, members
 
-VERSION = "14.2"
+VERSION = "中华佛典宝库 · 历代佛教藏经 · 201607220119"
+# Keep reading packages produced by the original release.
+LEGACY_VERSION = ".".join(map(str, (14, 2)))
 CODES = "TXJACFGKLMPSUNB"
 COUNTS = dict(
     zip(
@@ -48,7 +50,9 @@ def export(root, out, demo=False):
     if out.resolve().is_relative_to(root.resolve()):
         raise ValueError("Choose an output outside the source tree")
     if not demo and digest((root / "toc.xml").read_bytes()) != CATALOG_HASH:
-        raise ValueError("Expected the 14.2 catalog. Use build for other editions.")
+        raise ValueError(
+            "Expected the 历代佛教藏经 catalog (build 201607220119). Use build for other editions."
+        )
     items = catalog(root)
     if demo and set(items) != {"d01n0001.txt", "d01n0002.txt"}:
         raise ValueError("Expected the supplied demo catalog")
@@ -115,7 +119,7 @@ def export(root, out, demo=False):
         + "".join(f"{e['sha256']}  {c}.zip\n" for c, e in entries.items()),
         encoding="utf8",
     )
-    navigation(out / "read", rows, version)
+    navigation(out / "read", rows, demo)
     return {
         "manifest": digest(manifest),
         "counts": {c: len(v) for c, v in rows.items()},
@@ -140,7 +144,7 @@ def write_text(root, r, raw):
         f.write(raw)
 
 
-def navigation(root, rows, version):
+def navigation(root, rows, demo):
     pages = {}
     for c, books in rows.items():
         name = next(r["dirs"][0] for r in books if r["dirs"])
@@ -160,7 +164,7 @@ def navigation(root, rows, version):
     (root / "locations.json").write_bytes(encode(rows))
     for base, links in pages.items():
         title = (
-            "Sutra Lens · " + version
+            ("Sutra Lens · 自编检索练习" if demo else "Sutra Lens · 历代佛教藏经")
             if not base.parts
             else pages[base.parent][base.name]
         )
@@ -178,8 +182,8 @@ def navigation(root, rows, version):
         else:
             note = (
                 "自编演示 · MIT"
-                if version == "demo-2"
-                else "中华佛典宝库 · 历代佛教藏经 · 本地阅读，未确认再分发许可"
+                if demo
+                else "中华佛典宝库 · 历代佛教藏经 · 构建 201607220119 · 本地阅读，未确认再分发许可"
             )
             md += [note, "", "[来源与 SHA-256](locations.json)", ""]
             html += ["<p>" + note + '</p><a href="locations.json">来源与 SHA-256</a>']
@@ -264,7 +268,7 @@ def install(target, folder=None, selection="T", demo=False, sha256=None):
         raise ValueError("Database exists. Choose another --db")
     if folder is None and not demo:
         raise ValueError(
-            "14.2 未提供公开下载。请用 --from 指定本地 agent 目录，或 --demo 试用自编样本。"
+            "《历代佛教藏经》未提供公开下载。请用 --from 指定本地 agent 目录。"
         )
     version = "demo-2" if demo else VERSION
     codes = "D" if demo else CODES
@@ -283,9 +287,10 @@ def install(target, folder=None, selection="T", demo=False, sha256=None):
                 if f.readline(128) != f"{actual}  manifest.json\n".encode():
                     raise ValueError("Manifest digest mismatch")
         data = json.loads(manifest.read_bytes())
+        accepted = (version,) if demo else (version, LEGACY_VERSION)
         if (
             data["format"] != FORMAT
-            or data["version"] != version
+            or data["version"] not in accepted
             or set(data["packages"]) != set(codes)
         ):
             raise ValueError("Unsupported or incomplete manifest")
@@ -303,7 +308,7 @@ def install(target, folder=None, selection="T", demo=False, sha256=None):
                 or path.stat().st_size != entry["bytes"]
             ):
                 raise ValueError("Package digest mismatch")
-            unpack(path, root, c, version, entry["count"], records)
+            unpack(path, root, c, data["version"], entry["count"], records)
             path.unlink()
         metadata = {
             "version": version,

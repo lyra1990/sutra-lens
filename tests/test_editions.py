@@ -62,3 +62,27 @@ def test_unsafe_id(packs, tmp_path):
     with pytest.raises(ValueError, match="identifier"):
         install(tmp_path / "db", packs, demo=True, sha256=digest(manifest.read_bytes()))
     assert not (tmp_path / "escape.txt").exists()
+
+
+def test_reading_example_matches_export(packs):
+    read = packs.parent / "read"
+    example = ROOT.parent / "reading"
+    for path in read.rglob("*"):
+        if path.is_file():
+            assert path.read_bytes() == (example / path.relative_to(read)).read_bytes()
+
+
+def test_legacy_stats_preserve_index(packs, tmp_path):
+    import sqlite3
+
+    from sutra_lens.editions import LEGACY_VERSION, VERSION
+
+    db = tmp_path / "index"
+    report = install(db, packs, demo=True)
+    report["version"] = LEGACY_VERSION
+    with sqlite3.connect(db) as conn:
+        conn.execute("update stats set report = ?", (json.dumps(report),))
+    conn.close()
+    before = db.read_bytes()
+    assert run(db, "stats") == dict(report, version=VERSION)
+    assert db.read_bytes() == before

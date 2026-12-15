@@ -4,6 +4,7 @@ import sqlite3
 from contextlib import closing
 
 from .build import fold
+from .editions import LEGACY_VERSION, VERSION
 
 # Cross-references in the heading of T08n0235. A/B are separate witnesses.
 DIAMOND = (
@@ -219,7 +220,10 @@ def run(
     other are independently chosen citations, radius 0..20, no alignment."""
     with closing(connect(path)) as db:
         if action == "stats":
-            return json.loads(db.execute("select report from stats").fetchone()[0])
+            report = json.loads(db.execute("select report from stats").fetchone()[0])
+            if report.get("version") == LEGACY_VERSION:
+                report["version"] = VERSION
+            return report
         if action == "search":
             if not 1 <= limit <= 50 or offset < 0:
                 raise ValueError("limit 1..50, offset >= 0")

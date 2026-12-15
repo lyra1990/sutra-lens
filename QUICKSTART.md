@@ -1,59 +1,120 @@
-# Sutra Lens offline quick start
+# Sutra Lens
 
-Chinese Buddhist texts are an important part of China’s cultural heritage. We honor the generations of Buddhist masters and scholars who translated, collated, edited and passed down these texts.
+**Bring your own Buddhist texts or an existing Sutra Lens index.** GitHub provides no online canon, scripture download, prebuilt database or remote MCP service. Without local material you cannot look up scripture.
 
-After installation, Sutra Lens builds and searches a SQLite index offline. **No rented server or connection to the maintainer’s computer is needed.**
+**[Read a text](#read-a-text)** with a local reading edition · **[Ask an agent](#ask-an-agent)** with a local database, collection packages or catalog and texts · [中文](README.md)
 
-This repository includes only the tools, documentation and original samples. It ships neither a complete Buddhist canon nor a prebuilt index. We have not confirmed permission to redistribute the complete digital edition. The cultural importance of these texts does not determine the terms of use for a particular digital edition. Check those terms before sharing excerpts or indexes. The project’s MIT license covers only the tools, documentation and original samples.
+## Read a text
 
-## Download and index the sample
+Double-click the local `read/index.html`. Choose **T · 大正藏 → 01阿含部 → T02 → T02n0099 杂阿含经**. Press Cmd+F or Ctrl+F and enter 无常. No installation is necessary. If you have the original files, ask an agent to export the reading tree.
 
-Follow the [wheel installation commands](README.md#直接浏览或一键建库). Run `sutra-lens --db demo.db setup --demo` once to download and verify the two original search tutorials on the Saṃyukta Āgama (雜阿含經). [Browse them online](examples/reading/README.md). For an authorized local 14.2 collection, see the [export and package instructions](EDITIONS.md). Use `setup --from /path/to/agent` for T or append `--collections all` or `--collections T,X`. Choose a new database with `--db` before setup. No public 14.2 data download is available.
+## Ask an agent
 
-## Try the demo without a collection
+Select your material folder in an agent with local file and command access. A remote model may receive text and surrounding lines. If permission is unclear, use a fully offline agent and model or the CLI. Copy this request.
 
-The Saṃyukta Āgama tutorial lets you practice title and glossary searches, compare passages and check literal matches against normalized results. It contains no Buddhist scripture.
+> Follow https://github.com/lyra1990/sutra-lens and check only my selected folder. Reuse an existing Sutra Lens database and tools. For local packages or a catalog with source texts, check Python and SQLite, install missing tools and dependencies automatically from the project’s main branch in a separate environment, and build a fresh index, preferring Taishō. Export a reading tree and link its home page if the source supports it. Never overwrite files, upload material or seek other texts. If the material or Taishō is missing, explain what is missing and stop. Verify stats and the title of T02n0099, search for the literal 无常, check two lines on each side using the full ref, then give me the original passage, title, volume, work ID, source and complete citation.
 
-Use Python 3.11+ with SQLite FTS5 and the trigram tokenizer. From the repository root on macOS or Linux, try the original search tutorial first.
+## Install the CLI
+
+On macOS or Linux, check `python3 --version`. Use Python 3.11+ with venv and pip. Substitute `python3.12` if needed. Start in a new directory. The final command checks SQLite FTS5 and its trigram tokenizer.
 
 ```sh
+mkdir -p "$HOME/SutraLens"
+cd "$HOME/SutraLens"
 python3 -m venv .venv
 . .venv/bin/activate
-python -m pip install .
-demo=$(mktemp -d)
-export SUTRA_LENS_DB="$demo/demo.db"
-sutra-lens build examples/demo --glossary examples/terms.tsv
-sutra-lens stats
-sutra-lens search 雜阿含經 --scope title
-sutra-lens search 查大正藏雜阿含經先核對經號
-sutra-lens search 查大正藏 --exact --work D01n0001
-sutra-lens context D01n0001:4 --radius 1
-sutra-lens related D01n0001
-sutra-lens compare D01n0001:4 D01n0002:3
-sutra-lens search 雜阿含經 --scope term
-unset SUTRA_LENS_DB
+python -c "import sys,sqlite3; assert sys.version_info >= (3,11); sqlite3.connect(':memory:').execute(\"CREATE VIRTUAL TABLE probe USING fts5(t, tokenize='trigram')\"); print('OK')"
 ```
 
-## Index local texts
-
-The lightweight edition covers the Taishō canon (大正藏, T). The [collection table](README.md#在大正藏里查杂阿含经) lists all 15 collections in this edition. In Taishō volume 2, T02n0099 and T02n0101 share the title 雜阿含經. T02n0100 is 別譯雜阿含經. Start with T02n0099 and inspect the context of 無常.
-
-Use trusted material cleared for the intended use. Follow the [sample catalog](examples/demo/toc.xml) and supply the listed UTF-8 text files. For 7z archives, install `7zz` or `7z`. Replace the path below and use a work ID from the title search in place of the example ID.
+After `OK`, install the software and dependencies online. Indexing and search work offline.
 
 ```sh
-sutra-lens build "/path/to/collection"
-sutra-lens stats
-sutra-lens search 雜阿含經 --scope title
-sutra-lens info T02n0099
-sutra-lens search 無常 --work T02n0099
+python -m pip install "https://github.com/lyra1990/sutra-lens/archive/refs/heads/main.zip"
+sutra-lens --help
 ```
 
-The default database is `~/.local/share/sutra-lens/library.sqlite3`. Check missing and extra members with `stats`. Keep the database local because it contains source text.
+To resume in a new terminal, run these two lines.
 
-A citation records the work ID, one-based physical text line and a prefix of the file digest. Pass a complete ref to context to catch source changes. These are digital line numbers only. Normalization folds some traditional and variant characters and removes punctuation and whitespace. Verify exact quotes with --exact. Neither mode spans lines. Related works and inferred metadata require human review. Choose each comparison anchor independently.
+```sh
+cd "$HOME/SutraLens"
+. .venv/bin/activate
+```
+
+## Index authorized local material
+
+Skip this section if you already have a database. For a catalog with listed UTF-8 text files, point src at the directory containing toc.xml or its parent tree containing foreader2/fodian. For 7z archives, check `command -v 7zz || command -v 7z` first.
+
+```sh
+src="/path/to/collection"
+sutra-lens --db "$HOME/SutraLens/T.db" build "$src"
+sutra-lens --db "$HOME/SutraLens/T.db" stats
+```
+
+For the verified collection (中华佛典宝库《历代佛教藏经》, build 201607220119), you can also export a reading tree and packages. Choose a new output outside the source. Skip export if you already have the agent folder. Set packs to the folder with manifest.json, SHA256SUMS and the selected ZIP files. Pick **one** setup line. The default T covers the Taishō canon. [See all 15 codes](README.md#在大正藏里查杂阿含经).
+
+```sh
+sutra-lens export "/path/to/collection" "$HOME/SutraLens/edition"
+packs="$HOME/SutraLens/edition/agent"
+sutra-lens --db "$HOME/SutraLens/T.db" setup --from "$packs"
+sutra-lens --db "$HOME/SutraLens/selected.db" setup --from "$packs" --collections T,X
+sutra-lens --db "$HOME/SutraLens/full.db" setup --from "$packs" --collections all
+```
+
+## Check a citation in a real database
+
+Change db to your file. Check stats for missing files and collections. T alone has 3,016 catalog matches and three extra files in this edition. A direct build may omit selected. In Taishō volume 2, T02n0099 and T02n0101 share a title. Check info before searching within a work.
+
+```sh
+db="$HOME/SutraLens/T.db"
+sutra-lens --db "$db" stats
+sutra-lens --db "$db" search 雜阿含經 --scope title
+sutra-lens --db "$db" info T02n0099
+sutra-lens --db "$db" search 无常 --work T02n0099 --exact --limit 1
+sutra-lens --db "$db" context T02n0099:16@026287a2dbde291f --radius 2
+```
+
+Use the full ref returned by your search. It includes a one-based physical line number and the first 16 hex digits of the file SHA-256. Printed pages may differ. Only `verbatim` confirms a literal substring. Normalization folds some variants and removes punctuation and whitespace. Neither mode spans lines.
+
+```sh
+sutra-lens --db "$db" related T02n0099
+sutra-lens --db "$db" search 無常 --work T02n0100 --limit 1
+sutra-lens --db "$db" compare T02n0099:16@026287a2dbde291f T02n0100:16@173535caf6038f99 --radius 2
+```
+
+T02n0100 is 別譯雜阿含經. Both examples happen to hit line 16. Verify the speakers and context yourself. Related works are leads and compare does no automatic alignment.
 
 ## Connect an agent
 
 **Check permissions before connecting.** Even with a local index, a client using a remote model may send queries, excerpts and surrounding lines to the model provider. If transmission is restricted or permission is unclear, use the CLI alone or keep both the client and model offline.
 
-After building the index, adapt the [client configuration](README.md#mcp-与-skill) so the agent starts `sutra-lens mcp` locally over stdio. Set absolute paths for the executable and database. For the demo, run `echo "$demo/demo.db"` in the same shell to find the database. Ask the agent to use the read-only `research` tool to search for `杂阿含经` and return the full citation and surrounding lines. Optionally install the Chinese research guide with `sutra-lens install-skill ~/.codex/skills`.
+The CLI works on its own. MCP lets an agent launch a local read-only subprocess over stdio. There is no hosted endpoint. The optional [Skill](sutra_lens/SKILL.md) gives research instructions and requires CLI or MCP access. Run `sutra-lens install-skill "$HOME/.codex/skills"` for clients using that directory, then reload skills. Existing directories are preserved.
+
+Generate absolute paths in the activated environment. Use the database you just checked.
+
+```sh
+db="$HOME/SutraLens/T.db"
+sutra-lens --db "$db" stats
+python - "$db" <<'PYTHON'
+import json, os, shutil, sys
+exe = shutil.which("sutra-lens")
+db = os.path.abspath(sys.argv[1])
+assert exe and os.path.isfile(db), "Check PATH and database"
+server = {"command": os.path.abspath(exe), "args": ["--db", db, "mcp"]}
+print(json.dumps({"mcpServers": {"sutra-lens": server}}, ensure_ascii=False, indent=2))
+PYTHON
+```
+
+Merge the JSON into the client’s MCP settings, preserving other servers. For form-based clients select stdio, put the executable in command and enter three separate arguments in order. Save, reload servers or restart the client and open a new conversation. Look for `research`.
+
+1. Call `{"action":"stats"}` and compare with CLI stats. Confirm that Taishō is present.
+2. Try `{"action":"info","work":"T02n0099"}`, then `{"action":"search","work":"T02n0099","query":"无常","exact":true,"limit":1}`.
+3. Substitute the returned ref in `{"action":"context","query":"T02n0099:16@026287a2dbde291f","radius":2}`. Verify the anchor against CLI output.
+
+## Troubleshooting
+
+- A failed SQLite check requires a compatible Python build. Recreate the environment with that interpreter. If the command is missing, reactivate and check `command -v sutra-lens`.
+- For an existing database use stats or choose a fresh filename. Keep `--db` before the subcommand. If a work is missing, check the selected collections and verify the ID with a title search.
+- Replace damaged files from a trusted copy. If a citation digest changes, search again in the intended edition and keep the old citation for comparison.
+- If MCP fails, verify both absolute paths, file permissions and stdio support. Running mcp directly waits for client input. Press Ctrl+C to stop.
+
+[Developer tests](DEVELOPMENT.md) · Check the rights for your edition before sharing. MIT covers only the software, documentation and test material.
