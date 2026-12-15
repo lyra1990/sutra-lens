@@ -1,6 +1,7 @@
 import json
 import re
 import sqlite3
+import time
 from contextlib import closing
 
 from .build import fold
@@ -213,12 +214,17 @@ def run(
     offset=0,
     radius=2,
     other="",
+    *,
+    timeout=None,
 ):
     """Read local index. stats: coverage. search: query, scope text/title/term,
     optional exact literal mode, work ID (text only), limit 1..50 and offset.
     info or related: work ID. context: query is citation. compare: query and
     other are independently chosen citations, radius 0..20, no alignment."""
     with closing(connect(path)) as db:
+        if timeout is not None:
+            deadline = time.monotonic() + timeout
+            db.set_progress_handler(lambda: time.monotonic() >= deadline, 10000)
         if action == "stats":
             report = json.loads(db.execute("select report from stats").fetchone()[0])
             if report.get("version") == LEGACY_VERSION:

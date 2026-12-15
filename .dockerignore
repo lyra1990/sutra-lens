@@ -1,0 +1,9 @@
+**
+!Dockerfile
+!pyproject.toml
+!README.md
+!LICENSE
+!sutra_lens/
+sutra_lens/**
+!sutra_lens/*.py
+!sutra_lens/SKILL.md

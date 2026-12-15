@@ -12,10 +12,10 @@ from .editions import export, install
 from .library import run
 
 
-def serve(path):
+def make_server(path, *, runner=run, **settings):
     from mcp.server.fastmcp import FastMCP
 
-    server = FastMCP("Sutra Lens")
+    server = FastMCP("Sutra Lens", **settings)
 
     @server.tool(description=run.__doc__)
     def research(
@@ -29,11 +29,15 @@ def serve(path):
         radius: int = 2,
         other: str = "",
     ) -> dict[str, Any]:
-        return run(
+        return runner(
             path, action, query, work, scope, exact, limit, offset, radius, other
         )
 
-    server.run(transport="stdio")
+    return server
+
+
+def serve(path):
+    make_server(path).run(transport="stdio")
 
 
 def main():

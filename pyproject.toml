@@ -9,7 +9,7 @@ description = "Offline Chinese Buddhist text concordance and citation checker"
 requires-python = ">=3.11"
 readme = "README.md"
 license = {text = "MIT"}
-dependencies = ["opencc-python-reimplemented==0.1.7", "mcp>=1.20,<2"]
+dependencies = ["opencc-python-reimplemented==0.1.7", "mcp>=1.30,<2"]
 
 [project.scripts]
 sutra-lens = "sutra_lens.cli:main"
