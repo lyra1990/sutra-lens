@@ -1,6 +1,8 @@
 # Sutra Lens
 
-**Bring your own Buddhist texts or an existing Sutra Lens index.** GitHub provides no online canon, scripture download, prebuilt database or remote MCP service. Without local material you cannot look up scripture.
+Read Chinese Buddhist texts, verify quotations and sources, and compare translations.
+
+**Search requires locally available electronic texts or an existing Sutra Lens index.** This project provides no online full text, scripture or index downloads, or remote MCP endpoint.
 
 **[Read a text](#read-a-text)** with a local reading edition · **[Ask an agent](#ask-an-agent)** with a local database, collection packages or catalog and texts · [中文](README.md)
 
@@ -10,7 +12,7 @@ Double-click the local `read/index.html`. Choose **T · 大正藏 → 01阿含�
 
 ## Ask an agent
 
-Select your material folder in an agent with local file and command access. A remote model may receive text and surrounding lines. If permission is unclear, use a fully offline agent and model or the CLI. Copy this request.
+Select the folder containing the local texts or index in an agent with local file and command access. A remote model may receive text and surrounding lines. If permission is unclear, use a fully offline agent and model or the CLI. Copy this request.
 
 > Follow https://github.com/lyra1990/sutra-lens and check only my selected folder. Reuse an existing Sutra Lens database and tools. For local packages or a catalog with source texts, check Python and SQLite, install missing tools and dependencies automatically from the project’s main branch in a separate environment, and build a fresh index, preferring Taishō. Export a reading tree and link its home page if the source supports it. Never overwrite files, upload material or seek other texts. If the material or Taishō is missing, explain what is missing and stop. Verify stats and the title of T02n0099, search for the literal 无常, check two lines on each side using the full ref, then give me the original passage, title, volume, work ID, source and complete citation.
 
@@ -68,7 +70,7 @@ sutra-lens --db "$HOME/SutraLens/full.db" setup --from "$packs" --collections al
 
 ## Check a citation in a real database
 
-Change db to your file. Check stats for missing files and collections. T alone has 3,016 catalog matches and three extra files in this edition. A direct build may omit selected. In Taishō volume 2, T02n0099 and T02n0101 share a title. Check info before searching within a work.
+Set db to the local database path. Check stats for missing files and collections. T alone has 3,016 catalog matches and three extra files in this edition. A direct build may omit selected. In Taishō volume 2, T02n0099 and T02n0101 share a title. Check info before searching within a work.
 
 ```sh
 db="$HOME/SutraLens/T.db"
@@ -123,4 +125,4 @@ Merge the JSON into the client’s MCP settings, preserving other servers. For f
 - Replace damaged files from a trusted copy. If a citation digest changes, search again in the intended edition and keep the old citation for comparison.
 - If MCP fails, verify both absolute paths, file permissions and stdio support. Running mcp directly waits for client input. Press Ctrl+C to stop.
 
-[Developer tests](DEVELOPMENT.md) · Check the rights for your edition before sharing. MIT covers only the software, documentation and test material.
+[Developer tests](DEVELOPMENT.md) · Check the rights for the edition in use before sharing. MIT covers only the software, documentation and test material.
