@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sutra-lens"
+version = "0.1.0"
+description = "Offline Chinese Buddhist text concordance and citation checker"
+requires-python = ">=3.11"
+readme = "README.md"
+license = {text = "MIT"}
+dependencies = ["opencc-python-reimplemented==0.1.7", "mcp>=1.20,<2"]
+
+[project.scripts]
+sutra-lens = "sutra_lens.cli:main"
+
+[tool.setuptools]
+packages = ["sutra_lens"]
+
+[tool.setuptools.package-data]
+sutra_lens = ["SKILL.md"]
