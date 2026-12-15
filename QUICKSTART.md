@@ -1,5 +1,15 @@
 # Sutra Lens offline quick start
 
+Chinese Buddhist texts are an important part of China’s cultural heritage. We honor the generations of Buddhist masters and scholars who translated, collated, edited and passed down these texts.
+
+After installation, Sutra Lens builds and searches a SQLite index offline. **No rented server or connection to the maintainer’s computer is needed.**
+
+This repository includes only the tools, documentation and original samples. It ships neither a complete Buddhist canon nor a prebuilt index. We have not confirmed permission to redistribute the complete digital edition. The cultural importance of these texts does not determine the terms of use for a particular digital edition. Check those terms before sharing excerpts or indexes. The project’s MIT license covers only the tools, documentation and original samples.
+
+## Try the demo without a collection
+
+The fictional paper boat story lets you practice title and glossary searches, compare passages and check literal matches against normalized results. It contains no Buddhist scripture.
+
 Use Python 3.11+ with SQLite FTS5 and the trigram tokenizer. From the repository root on macOS or Linux, try the original fictional sample first.
 
 ```sh
@@ -20,8 +30,24 @@ sutra-lens search 紙舟 --scope term
 unset SUTRA_LENS_DB
 ```
 
-Use `sutra-lens build /path/to/collection` for trusted local material you have permission to use. See the demo XML for the expected layout. Supply UTF-8 text files or install 7zz or 7z for compressed collections. The default database is `~/.local/share/sutra-lens/library.sqlite3`. Check missing and extra members with stats. Keep the database private as it contains source text.
+## Index local texts
+
+Use trusted material cleared for the intended use. Follow the [sample catalog](examples/demo/toc.xml) and supply the listed UTF-8 text files. For 7z archives, install `7zz` or `7z`. Replace the path below and use a work ID from the title search in place of the example ID.
+
+```sh
+sutra-lens build "/path/to/collection"
+sutra-lens stats
+sutra-lens search 金剛般若 --scope title
+sutra-lens info T08n0235
+sutra-lens search 無所住 --work T08n0235
+```
+
+The default database is `~/.local/share/sutra-lens/library.sqlite3`. Check missing and extra members with `stats`. Keep the database local because it contains source text.
 
 A citation records the work ID, one-based physical text line and a prefix of the file digest. Pass a complete ref to context to catch source changes. These are digital line numbers only. Normalization folds some traditional and variant characters and removes punctuation and whitespace. Verify exact quotes with --exact. Neither mode spans lines. Related works and inferred metadata require human review. Choose each comparison anchor independently.
 
-Run `sutra-lens mcp` for the read-only stdio tool research. See [client configuration](README.md#mcp-与-skill). Install the Chinese research guide with `sutra-lens install-skill ~/.codex/skills`. A cloud client may transmit search results. No third-party collections are included or licensed by this project.
+## Connect an agent
+
+**Check permissions before connecting.** Even with a local index, a client using a remote model may send queries, excerpts and surrounding lines to the model provider. If transmission is restricted or permission is unclear, use the CLI alone or keep both the client and model offline.
+
+After building the index, adapt the [client configuration](README.md#mcp-与-skill) so the agent starts `sutra-lens mcp` locally over stdio. Set absolute paths for the executable and database. For the demo, run `echo "$demo/demo.db"` in the same shell to find the database. Ask the agent to use the read-only `research` tool to search for `纸舟` and return the full citation and surrounding lines. Optionally install the Chinese research guide with `sutra-lens install-skill ~/.codex/skills`.
