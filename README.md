@@ -8,6 +8,20 @@ Sutra Lens 让读者从一句话查回原文，核对署名和上下文，辨别
 
 仓库只提供工具、文档和自编样本，不附全藏或预建索引。我们尚未确认整套电子整理本的再分发许可。使用或分享电子文本前，请另行核对该版本的[使用条件](#数据与许可)。
 
+## 直接浏览或一键建库
+
+[浏览自编阅读版](examples/reading/README.md) · [下载演示包](https://github.com/lyra1990/sutra-lens/releases/tag/v0.2.0) · [14.2 本地导出、分藏安装与授权核对](EDITIONS.md)
+
+使用 Python 3.11+ 和支持 FTS5 trigram 的 SQLite。macOS 或 Linux 下，在新目录运行以下命令。setup 会下载并校验两篇自编样本，再建离线索引。已有真实资料可按上方指南导出阅读版、选装大正藏或全 15 藏。
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install "https://github.com/lyra1990/sutra-lens/releases/download/v0.2.0/sutra_lens-0.2.0-py3-none-any.whl"
+sutra-lens --db demo.db setup --demo
+sutra-lens --db demo.db search 紙舟
+```
+
 ## 没有佛典资料也能试用
 
 用虚构的《纸舟记》练习建库、简繁检索、逐字核验、查词和并读。样本不含佛典，检索结果仅供熟悉操作。

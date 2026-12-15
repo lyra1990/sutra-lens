@@ -5,8 +5,10 @@ import shutil
 import sqlite3
 from pathlib import Path
 from typing import Any
+from zipfile import BadZipFile
 
 from .build import DEFAULT, build
+from .editions import export, install
 from .library import run
 
 
@@ -42,6 +44,28 @@ def main():
     create.add_argument("root", type=Path)
     create.add_argument("--glossary", type=Path)
     create.add_argument("--replace", action="store_true")
+    make = commands.add_parser(
+        "export", help="Create reading tree and local agent packages"
+    )
+    make.add_argument("root", type=Path)
+    make.add_argument("out", type=Path)
+    make.add_argument(
+        "--demo", action="store_true", help="Only for the supplied fictional sample"
+    )
+    setup = commands.add_parser(
+        "setup", help="Build a new database from verified packages"
+    )
+    setup.add_argument("--from", dest="folder", type=Path, help="Local agent directory")
+    choice = setup.add_mutually_exclusive_group()
+    choice.add_argument(
+        "--collections", help="T (default), all or comma-separated codes"
+    )
+    choice.add_argument(
+        "--demo",
+        action="store_true",
+        help="Use the fictional sample from Releases or --from",
+    )
+    setup.add_argument("--sha256", help="Expected manifest SHA-256")
     commands.add_parser("mcp")
     commands.add_parser("stats")
     commands.add_parser("install-skill").add_argument("skills_dir", type=Path)
@@ -72,12 +96,20 @@ def main():
             shutil.copyfile(Path(__file__).with_name("SKILL.md"), dest / "SKILL.md")
             print(dest)
             return
-        if args.action == "build":
+        if args.action == "export":
+            result = export(args.root, args.out, args.demo)
+        elif args.action == "setup":
+            result = install(
+                path, args.folder, args.collections or "T", args.demo, args.sha256
+            )
+        elif args.action == "build":
             if path.exists() and not args.replace:
                 p.error("Database exists. Choose another --db or use build --replace")
             result = build(args.root, path, args.glossary)
         else:
             result = run(path, **opts)
         print(json.dumps(result, ensure_ascii=False, indent=2))
+    except (BadZipFile, KeyError, TypeError, AttributeError, EOFError) as e:
+        p.error(f"Malformed input: {e}")
     except (OSError, ValueError, sqlite3.Error, RuntimeError) as e:
         p.error(str(e))

@@ -101,8 +101,15 @@ def paragraphs(text):
         yield n, fascicle, line, fold(line)
 
 
-def populate(db, root, glossary):
-    items = catalog(root)
+def populate(db, root, glossary, bundle=None):
+    if bundle:
+        items = {
+            k: (r["dirs"], r["label"], r["id"] + ".txt")
+            for k, r in bundle["records"].items()
+            if r["dirs"]
+        }
+    else:
+        items = catalog(root)
     total = len(items)
     db.executescript("""
     pragma journal_mode=off;
@@ -125,12 +132,21 @@ def populate(db, root, glossary):
     paths = sorted(
         p
         for p in root.rglob("*")
-        if p.is_file() and (p.suffix.lower() == ".7z" or p.name.lower() in items)
+        if p.is_file()
+        and (
+            p.suffix.lower() == ".7z"
+            or p.name.lower() in (bundle["records"] if bundle else items)
+        )
     )
     for idx, path in enumerate(paths, 1):
-        print(idx, len(paths), path.name, file=sys.stderr, flush=True)
+        if not bundle or idx % 100 == 1:
+            print(idx, len(paths), path.name, file=sys.stderr, flush=True)
         for filename, raw in members(path):
             key = filename.lower()
+            source = path.relative_to(root).as_posix()
+            if bundle:
+                record = bundle["records"][key]
+                source, filename = record["source"], record["member"]
             if key not in items:
                 extra.append(filename)
             names, label, canonical = items.pop(key, ([], "", filename))
@@ -175,7 +191,7 @@ def populate(db, root, glossary):
                     label,
                     credit,
                     genre,
-                    path.relative_to(root).as_posix(),
+                    source,
                     filename,
                     hashlib.sha256(raw).hexdigest(),
                     fold(title),
@@ -204,12 +220,18 @@ def populate(db, root, glossary):
         ),
         "terms": db.execute("select count(*) from terms").fetchone()[0],
     }
+    if bundle:
+        if items or db.execute("select count(*) from works").fetchone()[0] != len(
+            bundle["records"]
+        ):
+            raise ValueError("Incomplete package import")
+        report.update(bundle["metadata"])
     db.execute("insert into stats values(?)", (json.dumps(report, ensure_ascii=False),))
     db.commit()
     return report
 
 
-def build(root, target, glossary=None):
+def build(root, target, glossary=None, *, bundle=None):
     root = root.resolve()
     if (root / "foreader2/fodian/toc.xml").exists():
         root /= "foreader2/fodian"
@@ -230,11 +252,14 @@ def build(root, target, glossary=None):
         stage = Path(tmp) / "stage"
         db = sqlite3.connect(stage)
         try:
-            report = populate(db, root, glossary)
+            report = populate(db, root, glossary, bundle)
             if target.exists() and not report["matched"]:
                 raise ValueError("Refusing to replace database without a catalog match")
         finally:
             db.close()
         stage.chmod(0o600)
-        os.replace(stage, target)
+        if bundle:
+            os.link(stage, target)
+        else:
+            os.replace(stage, target)
     return report

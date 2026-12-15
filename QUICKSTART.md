@@ -6,6 +6,10 @@ After installation, Sutra Lens builds and searches a SQLite index offline. **No 
 
 This repository includes only the tools, documentation and original samples. It ships neither a complete Buddhist canon nor a prebuilt index. We have not confirmed permission to redistribute the complete digital edition. The cultural importance of these texts does not determine the terms of use for a particular digital edition. Check those terms before sharing excerpts or indexes. The project’s MIT license covers only the tools, documentation and original samples.
 
+## Download and index the sample
+
+Follow the [wheel installation commands](README.md#直接浏览或一键建库). Run `sutra-lens --db demo.db setup --demo` once to download and verify the two fictional texts. [Browse them online](examples/reading/README.md). For an authorized local 14.2 collection, see the [export and package instructions](EDITIONS.md). Use `setup --from /path/to/agent` for T or append `--collections all` or `--collections T,X`. Choose a new database with `--db` before setup. No public 14.2 data download is available.
+
 ## Try the demo without a collection
 
 The fictional paper boat story lets you practice title and glossary searches, compare passages and check literal matches against normalized results. It contains no Buddhist scripture.
