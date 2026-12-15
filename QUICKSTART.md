@@ -33,6 +33,12 @@ python -m pip install "https://github.com/lyra1990/sutra-lens/archive/refs/heads
 sutra-lens --help
 ```
 
+If this environment already has the released wheel, pip may skip the update because the software version is unchanged. With dependencies already installed, refresh only the tool using
+
+```sh
+python -m pip install --force-reinstall --no-deps "https://github.com/lyra1990/sutra-lens/archive/refs/heads/main.zip"
+```
+
 To resume in a new terminal, run these two lines.
 
 ```sh

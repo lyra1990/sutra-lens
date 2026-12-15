@@ -41,6 +41,12 @@ python -m pip install "https://github.com/lyra1990/sutra-lens/archive/refs/heads
 sutra-lens --help
 ```
 
+如果曾在这个虚拟环境装过发行版，pip 可能因软件版本号相同而跳过更新。仅在这种情况下，确认已安装依赖后执行
+
+```sh
+python -m pip install --force-reinstall --no-deps "https://github.com/lyra1990/sutra-lens/archive/refs/heads/main.zip"
+```
+
 帮助中应列出 build、setup、search 和 mcp。以后重新打开终端只需执行这两行。
 
 ```sh
