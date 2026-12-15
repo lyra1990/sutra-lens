@@ -50,7 +50,7 @@ def main():
     make.add_argument("root", type=Path)
     make.add_argument("out", type=Path)
     make.add_argument(
-        "--demo", action="store_true", help="Only for the supplied fictional sample"
+        "--demo", action="store_true", help="Only for the supplied search tutorial"
     )
     setup = commands.add_parser(
         "setup", help="Build a new database from verified packages"
@@ -63,7 +63,7 @@ def main():
     choice.add_argument(
         "--demo",
         action="store_true",
-        help="Use the fictional sample from Releases or --from",
+        help="Use the search tutorial from Releases or --from",
     )
     setup.add_argument("--sha256", help="Expected manifest SHA-256")
     commands.add_parser("mcp")

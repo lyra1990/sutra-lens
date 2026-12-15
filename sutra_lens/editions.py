@@ -23,8 +23,8 @@ COUNTS = dict(
 )
 CATALOG_HASH = "f17f591ba232ab76b288d63a60dcc6a9ed7303651eee003190484bffa90db373"
 FORMAT = "sutra-lens/1"
-DEMO_URL = "https://github.com/lyra1990/sutra-lens/releases/download/v0.2.0/"
-DEMO_HASH = "ef3c59dffa84c144892f9ad7101d1cce15dc704d42e87e73829c97d82bf37912"
+DEMO_URL = "https://github.com/lyra1990/sutra-lens/releases/download/v0.2.1/"
+DEMO_HASH = "569e3094d15b70cf44d86bc61c1a955680e733cb739b434ad2a96a30f800f879"
 MAX = 16 << 20
 
 
@@ -52,7 +52,7 @@ def export(root, out, demo=False):
     items = catalog(root)
     if demo and set(items) != {"d01n0001.txt", "d01n0002.txt"}:
         raise ValueError("Expected the supplied demo catalog")
-    version = "demo-1" if demo else VERSION
+    version = "demo-2" if demo else VERSION
     codes = "D" if demo else CODES
     out.mkdir(parents=True, exist_ok=False)
     packs = out / "agent"
@@ -178,7 +178,7 @@ def navigation(root, rows, version):
         else:
             note = (
                 "自编演示 · MIT"
-                if version == "demo-1"
+                if version == "demo-2"
                 else "中华佛典宝库 · 历代佛教藏经 · 本地阅读，未确认再分发许可"
             )
             md += [note, "", "[来源与 SHA-256](locations.json)", ""]
@@ -266,7 +266,7 @@ def install(target, folder=None, selection="T", demo=False, sha256=None):
         raise ValueError(
             "14.2 未提供公开下载。请用 --from 指定本地 agent 目录，或 --demo 试用自编样本。"
         )
-    version = "demo-1" if demo else VERSION
+    version = "demo-2" if demo else VERSION
     codes = "D" if demo else CODES
     selected = codes if selection == "all" or demo else selection.upper().split(",")
     if not set(selected) <= set(codes) or len(set(selected)) != len(selected):

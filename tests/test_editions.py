@@ -20,8 +20,8 @@ def packs(tmp_path):
 def test_roundtrip(packs, tmp_path):
     target = tmp_path / "library"
     report = install(target, packs, demo=True)
-    assert report["matched"] == 2 and report["version"] == "demo-1"
-    hit = run(target, "search", "纸舟")["hits"][0]
+    assert report["matched"] == 2 and report["version"] == "demo-2"
+    hit = run(target, "search", "杂阿含经")["hits"][0]
     assert run(target, "context", hit["ref"])["anchor"]["text"] == hit["text"]
     for row in json.loads((packs.parent / "read/locations.json").read_bytes())["D"]:
         raw = (ROOT / row["source"]).read_bytes()

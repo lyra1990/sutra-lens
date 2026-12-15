@@ -1,7 +1,7 @@
-# Sutra Lens · demo-1
+# Sutra Lens · demo-2
 
 自编演示 · MIT
 
 [来源与 SHA-256](locations.json)
 
-- [D · 演示集](D/README.md)
+- [D · 大正藏检索练习（自编）](D/README.md)

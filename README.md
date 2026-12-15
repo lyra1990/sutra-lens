@@ -1,4 +1,4 @@
-# Sutra Lens · 佛典检索与引文核验
+# Sutra Lens · 大正藏等 15 藏检索与引文核验
 
 [English quick start](QUICKSTART.md) · [研究 Skill](sutra_lens/SKILL.md) · [MIT](LICENSE)
 
@@ -8,23 +8,45 @@ Sutra Lens 让读者从一句话查回原文，核对署名和上下文，辨别
 
 仓库只提供工具、文档和自编样本，不附全藏或预建索引。我们尚未确认整套电子整理本的再分发许可。使用或分享电子文本前，请另行核对该版本的[使用条件](#数据与许可)。
 
+## 在大正藏里查《杂阿含经》
+
+14.2 的《历代佛教藏经》包括大正藏（T）和另外 14 藏，共 4,909 个文本。轻量库只装大正藏，完整库包括下表全部资料。数量按本版文本文件统计，含未编目文件，不代表独立经数、卷数或各藏足本。
+
+|代号与藏别|文件|代号与藏别|文件|代号与藏别|文件|
+|---|---:|---|---:|---|---:|
+|T 大正藏|3,019|X 卍续藏|1,233|J 嘉兴藏|287|
+|A 金藏|12|C 中华藏|11|F 房山石经|27|
+|G 佛教大藏经|6|K 高丽藏|10|L 乾隆藏|26|
+|M 卍正藏|1|P 永乐北藏|20|S 宋藏遗珍|2|
+|U 洪武南藏|3|N 南传大藏经|83|B 大藏经补编|169|
+
+例如，想知道《杂阿含经》在什么语境里谈「无常」，先按题名找书。**大正藏 → 阿含部 → 第二册**里，T02n0099 和 T02n0101 都题为《杂阿含经》，T02n0100 是《别译杂阿含经》。选定经号后再查正文，能避免把三个文件的命中混在一起。
+
+在已建好的本地大正藏库运行以下命令。将结果中的完整 ref 交给 context，回读前后两行。示例中的行号仅用于这份电子版。
+
+```sh
+sutra-lens --db T.db search 雜阿含經 --scope title
+sutra-lens --db T.db search 无常 --work T02n0099 --exact --limit 1
+sutra-lens --db T.db context T02n0099:16 --radius 2
+```
+
 ## 直接浏览或一键建库
 
-[浏览自编阅读版](examples/reading/README.md) · [下载演示包](https://github.com/lyra1990/sutra-lens/releases/tag/v0.2.0) · [14.2 本地导出、分藏安装与授权核对](EDITIONS.md)
+[浏览自编阅读版](examples/reading/README.md) · [下载演示包](https://github.com/lyra1990/sutra-lens/releases/tag/v0.2.1) · [14.2 本地导出、分藏安装与授权核对](EDITIONS.md)
 
 使用 Python 3.11+ 和支持 FTS5 trigram 的 SQLite。macOS 或 Linux 下，在新目录运行以下命令。setup 会下载并校验两篇自编样本，再建离线索引。已有真实资料可按上方指南导出阅读版、选装大正藏或全 15 藏。
 
 ```sh
 python3 -m venv .venv
 . .venv/bin/activate
-python -m pip install "https://github.com/lyra1990/sutra-lens/releases/download/v0.2.0/sutra_lens-0.2.0-py3-none-any.whl"
+python -m pip install "https://github.com/lyra1990/sutra-lens/releases/download/v0.2.1/sutra_lens-0.2.1-py3-none-any.whl"
 sutra-lens --db demo.db setup --demo
-sutra-lens --db demo.db search 紙舟
+sutra-lens --db demo.db search 雜阿含經
 ```
 
 ## 没有佛典资料也能试用
 
-用虚构的《纸舟记》练习建库、简繁检索、逐字核验、查词和并读。样本不含佛典，检索结果仅供熟悉操作。
+用两篇自编的《杂阿含经》检索说明练习建库、简繁检索、逐字核验、查词和并读。样本不含佛典，检索结果仅供熟悉操作。
 
 需要 Python 3.11+，以及支持 FTS5 trigram 的 SQLite。以下命令适用于 macOS 或 Linux。在仓库根目录执行。
 
@@ -34,14 +56,14 @@ python3 -m venv .venv
 python -m pip install .
 demo=$(mktemp -d)
 sutra-lens --db "$demo/demo.db" build examples/demo --glossary examples/terms.tsv
-sutra-lens --db "$demo/demo.db" search 眾人折紙舟試水
-sutra-lens --db "$demo/demo.db" search 眾人折紙舟試水 --exact
-sutra-lens --db "$demo/demo.db" search 紙舟 --scope term
+sutra-lens --db "$demo/demo.db" search 查大正藏雜阿含經先核對經號
+sutra-lens --db "$demo/demo.db" search 查大正藏雜阿含經先核對經號 --exact
+sutra-lens --db "$demo/demo.db" search 雜阿含經 --scope term
 sutra-lens --db "$demo/demo.db" context D01n0001:4 --radius 1
 sutra-lens --db "$demo/demo.db" compare D01n0001:4 D01n0002:3
 ```
 
-第一次检索会返回「众人折纸舟，试水深浅。」及原始缩进，标记为 `normalized`。第二次要求逐字匹配，结果为空。将结果里的完整 `ref` 交给 context，能同时检查版本。
+第一次检索会返回「查大正藏《杂阿含经》，先核对经号。」及原始缩进，标记为 `normalized`。第二次要求逐字匹配，结果为空。将结果里的完整 `ref` 交给 context，能同时检查版本。
 
 ## 从获准使用的本地资料建库
 
@@ -50,11 +72,11 @@ sutra-lens --db "$demo/demo.db" compare D01n0001:4 D01n0002:3
 ```sh
 sutra-lens build "/path/to/collection"
 sutra-lens stats
-sutra-lens search 金剛般若 --scope title
-sutra-lens info T08n0235
-sutra-lens search 无所住 --work T08n0235 --exact
-sutra-lens related T08n0235
-sutra-lens search 無所住 --work T08n0236A
+sutra-lens search 雜阿含經 --scope title
+sutra-lens info T02n0099
+sutra-lens search 无常 --work T02n0099 --exact
+sutra-lens related T02n0099
+sutra-lens search 無常 --work T02n0100
 ```
 
 - 输入目录可含 `foreader2/fodian/toc.xml`，或直接指向 toc.xml 所在目录。参照 [目录示例](examples/demo/toc.xml)，BOOK 下按 DIR 嵌套，ITEM 的 FILE 对应唯一的 UTF-8 文本文件名，大小写不敏感。支持目录列出的散装 txt 与递归发现的 7z 包内 txt。压缩包内多出的文本也收录，藏别留空。不要混放无关压缩包。
@@ -87,9 +109,9 @@ sutra-lens search 無所住 --work T08n0236A
 }
 ```
 
-连接样本库后，可请 Agent「用 Sutra Lens 查『纸舟』，列出原句、完整引用和前后各一行」。
+连接真实大正藏库后，可请离线 Agent「先核对《杂阿含经》的经号，再查 T02n0099 中的『无常』，列出原句、完整引用和前后各一行」。演示库的 D 编号只指自编练习，不能作为经文引用。
 
-工具 `research` 的 action 可为 stats、search、info、related、context、compare。参数同 CLI，context 的引用放 query，compare 的两处引用分别放 query 和 other。示例调用参数为 `{"action":"search","query":"纸舟","scope":"text","exact":true,"limit":3}`。只读工具无法建库或指定其他数据库。
+工具 `research` 的 action 可为 stats、search、info、related、context、compare。参数同 CLI，context 的引用放 query，compare 的两处引用分别放 query 和 other。示例调用参数为 `{"action":"search","query":"无常","work":"T02n0099","scope":"text","exact":true,"limit":3}`。只读工具无法建库或指定其他数据库。
 
 执行 `sutra-lens install-skill ~/.codex/skills` 可在指定技能目录安装 SKILL.md，已存在时停止。重新载入客户端，并确保 CLI 在 PATH 中或 MCP 已连接。
 

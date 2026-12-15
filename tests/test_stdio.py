@@ -30,4 +30,4 @@ async def check(db, work, query):
 def test_stdio(tmp_path):
     db = tmp_path / "demo.db"
     build(Path(__file__).resolve().parents[1] / "examples/demo", db)
-    asyncio.run(check(db, "D01n0001", "折纸舟"))
+    asyncio.run(check(db, "D01n0001", "查大正藏"))

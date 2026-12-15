@@ -2,14 +2,14 @@
 
 ## 先看能公开使用的内容
 
-[在线浏览自编阅读版](examples/reading/README.md) · [v0.2.0 发布页](https://github.com/lyra1990/sutra-lens/releases/tag/v0.2.0)
+[在线浏览自编阅读版](examples/reading/README.md) · [v0.2.1 发布页](https://github.com/lyra1990/sutra-lens/releases/tag/v0.2.1)
 
-代码、说明、自编《纸舟记》及其 D 包采用 [MIT](LICENSE)。发布页只提供这份演示数据。演示版含两篇短文，不提供佛典检索结果。用本地安装的命令行工具即可下载并建库。
+代码、说明、围绕《杂阿含经》自编的检索练习及其 D 包采用 [MIT](LICENSE)。发布页只提供这份演示数据。演示版含两篇短文，不提供佛典检索结果。用本地安装的命令行工具即可下载并建库。
 
 ```sh
 work=$(mktemp -d)
 sutra-lens --db "$work/demo.db" setup --demo
-sutra-lens --db "$work/demo.db" search 紙舟
+sutra-lens --db "$work/demo.db" search 雜阿含經
 ```
 
 断网时可将同一发行版的 D.zip、manifest.json、SHA256SUMS 放在同一目录，使用 `setup --demo --from 目录`。在仓库根目录运行 `sutra-lens export examples/demo "$work/sample" --demo` 可自己生成阅读目录和包。此包不含词表，查词演示见 [README](README.md)。
@@ -24,7 +24,7 @@ sutra-lens export "/path/to/14.2 Da Zheng Zang" "$out"
 sutra-lens --db "$out/T.db" setup --from "$out/agent"
 sutra-lens --db "$out/full.db" setup --from "$out/agent" --collections all
 sutra-lens --db "$out/selected.db" setup --from "$out/agent" --collections T,X
-sutra-lens --db "$out/T.db" search 金剛般若 --scope title
+sutra-lens --db "$out/T.db" search 雜阿含經 --scope title
 ```
 
 三个 setup 示例任选其一。T 为默认大正藏。可按首页字母组合选装，保留清单、校验文件和所选 ZIP 即可。程序不覆盖已有目标库，不改客户端配置。只输入 setup 会说明当前没有真实资料的公开下载。连接 [MCP 和 Skill](README.md#mcp-与-skill) 时指定同一个数据库。权限未明时请全程离线。

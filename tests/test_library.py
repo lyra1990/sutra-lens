@@ -22,34 +22,34 @@ def test_coverage(library):
     assert stats["lines"] == 9
     assert stats["catalog"] == stats["matched"] == 2
     assert (
-        run(library, "search", "紙舟", scope="term")["hits"][0]["work"]["source"]
+        run(library, "search", "雜阿含經", scope="term")["hits"][0]["work"]["source"]
         == "自编练习词表"
     )
-    assert len(run(library, "search", "纸舟记", scope="title")["hits"]) == 2
+    assert len(run(library, "search", "杂阿含经", scope="title")["hits"]) == 2
 
 
 def test_modes(library):
-    q = "眾人折紙舟試水"
+    q = "查大正藏雜阿含經先核對經號"
     assert not run(library, "search", q, exact=True)["hits"]
     hit = run(library, "search", q)["hits"][0]
     assert hit["match"] == "normalized"
-    assert hit["text"] == "　　众人折纸舟，试水深浅。"
+    assert hit["text"] == "　　查大正藏《杂阿含经》，先核对经号。"
     assert (
-        run(library, "search", "众人折纸舟，", exact=True)["hits"][0]["match"]
+        run(library, "search", "查大正藏《杂阿含经》，", exact=True)["hits"][0]["match"]
         == "verbatim"
     )
-    assert not run(library, "search", "众人折木舟")["hits"]
-    assert not run(library, "search", "浅。舟过")["hits"]
-    assert len(run(library, "search", "众人", work="D01n0002")["hits"]) == 1
-    assert run(library, "search", "众人", limit=1)["next_offset"] == 1
-    assert len(run(library, "search", "众人", offset=1)["hits"]) == 2
+    assert not run(library, "search", "查大正藏长阿含经")["hits"]
+    assert not run(library, "search", "号。同名")["hits"]
+    assert len(run(library, "search", "查大正藏", work="D01n0002")["hits"]) == 1
+    assert run(library, "search", "查大正藏", limit=1)["next_offset"] == 1
+    assert len(run(library, "search", "查大正藏", offset=1)["hits"]) == 2
 
 
 def test_context(library):
-    hit = run(library, "search", "试水")["hits"][0]
+    hit = run(library, "search", "先核对经号")["hits"][0]
     ctx = run(library, "context", hit["ref"], radius=1)
     assert ctx["before"][0]["ref"].startswith("D01n0001:2@")
-    assert ctx["after"][0]["text"].strip().startswith("舟过")
+    assert ctx["after"][0]["text"].strip().startswith("同名")
     assert run(library, "related", work="D01n0001")["candidates"][0]["id"] == "D01n0002"
     assert not run(library, "compare", hit["ref"], other="D01n0002:3")["aligned"]
     with pytest.raises(ValueError):
@@ -58,7 +58,7 @@ def test_context(library):
 
 def test_revision(library, tmp_path):
     root = shutil.copytree(EXAMPLES / "demo", tmp_path / "copy")
-    ref = run(library, "search", "试水")["hits"][0]["ref"]
+    ref = run(library, "search", "先核对经号")["hits"][0]["ref"]
     build(root, library)
     assert run(library, "context", ref)["anchor"]["ref"] == ref
     (root / "D/D01n0002.txt").unlink()
