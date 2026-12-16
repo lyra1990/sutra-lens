@@ -2,7 +2,17 @@
 
 Read Chinese Buddhist texts, verify quotations and sources, and compare translations.
 
-**Search requires locally available electronic texts or an existing Sutra Lens index.** This project provides no online full text, scripture or index downloads, or remote MCP endpoint.
+**Public read-only MCP** · `https://reader-164855955130.us-central1.run.app/mcp`
+
+Use Streamable HTTP without credentials. Allow 120 seconds for cold starts. Copy this into an MCP client.
+
+> Connect to https://reader-164855955130.us-central1.run.app/mcp and call research with scope=text, work=T08n0235 and query=应无所住. Show a short excerpt, title, volume and full ref, marking any cuts.
+
+Search titles with scope=title or specify a work for text. Use 2–24 Chinese characters. Up to two hits include at most 18 characters on each side. No paging, full texts or downloads. The source is 中华佛典宝库. Redistribution terms for this digital edition remain unconfirmed. Keep personal information out of queries.
+
+Shared networks share limits of 6 calls and 36 total requests per minute, 24 calls and 150 requests per 12 hours. Twelve excess attempts in five minutes pause that network for 12 hours. Eight such networks or exceeding 120 calls or 1,200 requests in a 12-hour window pauses public access for 12 hours. Follow Retry-After. Blocked retries do not extend a pause.
+
+**Local use** requires local material or an existing index.
 
 **[Read a text](#read-a-text)** with a local reading edition · **[Ask an agent](#ask-an-agent)** with a local database, collection packages or catalog and texts · [中文](README.md)
 
@@ -95,7 +105,7 @@ T02n0100 is 別譯雜阿含經. Both examples happen to hit line 16. Verify the 
 
 **Check permissions before connecting.** Even with a local index, a client using a remote model may send queries, excerpts and surrounding lines to the model provider. If transmission is restricted or permission is unclear, use the CLI alone or keep both the client and model offline.
 
-The CLI works on its own. MCP lets an agent launch a local read-only subprocess over stdio. There is no hosted endpoint. The optional [Skill](sutra_lens/SKILL.md) gives research instructions and requires CLI or MCP access. Run `sutra-lens install-skill "$HOME/.codex/skills"` for clients using that directory, then reload skills. Existing directories are preserved.
+The CLI works on its own. MCP lets an agent launch a local read-only subprocess over stdio. This local mode supports the full tool set. The optional [Skill](sutra_lens/SKILL.md) gives research instructions and requires CLI or MCP access. Run `sutra-lens install-skill "$HOME/.codex/skills"` for clients using that directory, then reload skills. Existing directories are preserved.
 
 Generate absolute paths in the activated environment. Use the database you just checked.
 
